@@ -1,0 +1,518 @@
+INCLUDE Irvine32.inc
+.data
+    ms BYTE "Welcome to CurrencyConverterApp",0
+    msg BYTE "Enter Your choice: ",0
+    msg1 BYTE "Press 1 to Convert Currency",0
+    msg3 BYTE "Press 0 to exit",0
+    choice DWORD ?
+    
+    countries_Display BYTE "Press 1 to select Pakistan (PKR)",0dh,0ah
+                       BYTE "Press 2 to select India (INR)",0dh,0ah
+                       BYTE "Press 3 to select United States (USD)",0dh,0ah
+                       BYTE "Press 4 to select Eurozone (Euro)",0dh,0ah
+                       BYTE "Press 5 to select Japan (JPY)",0dh,0ah
+                       BYTE "Press 6 to select Australia (AUD)",0dh,0ah
+                       BYTE "Press 7 to select Canada (CAD)",0dh,0ah
+                       BYTE "Press 8 to select Switzerland (CHF)",0dh,0ah
+                       BYTE "Press 9 to select South Africa (ZAR)",0dh,0ah
+                       BYTE "Press 10 to select Bangladesh (BDT)",0dh,0ah
+                       BYTE "Press 17 to return main Menu",0dh,0ah,0
+    msgPrompt BYTE "Enter Your choice: ",0
+    select_Country DWORD ?
+    
+    pkrToCountries BYTE  "Press 1 to PKR",0dh,0ah
+                    BYTE "Press 2 to INR",0dh,0ah
+                    BYTE "Press 3 to USD",0dh,0ah
+                    BYTE "Press 4 to EURO",0dh,0ah
+                    BYTE "Press 5 to JPY",0dh,0ah
+                    BYTE "Press 6 to AUD",0dh,0ah
+                    BYTE "Press 7 to CAD",0dh,0ah
+                    BYTE "Press 8 to CHF",0dh,0ah
+                    BYTE "Press 9 to ZAR",0dh,0ah
+                    BYTE "Press 10 to BDT",0dh,0ah,0
+
+    PKRexchangeRates DWORD 1, 30, 165, 197, 26, 228, 208, 215, 4
+    INRexchangeRates DWORD 3, 1, 16, 19, 26, 228, 08, 215, 4
+    USDexchangeRates DWORD 1, 30, 165, 197, 26, 228, 208, 215, 4
+    EUROexchangeRates DWORD 1, 30, 165, 197, 26, 228, 208, 215, 4
+    JPYexchangeRates DWORD 1, 30, 165, 197, 26, 228, 208, 215, 4
+    AUDexchangeRates DWORD 1, 30, 165, 197, 26, 228, 208, 215, 4
+    CADexchangeRates DWORD 1, 30, 165, 197, 26, 228, 208, 215, 4
+    CHFexchangeRates DWORD 1, 30, 165, 197, 26, 228, 208, 215, 4
+    ZARexchangeRates DWORD 1, 30, 165, 197, 26, 228, 208, 215, 4
+    BDTexchangeRates DWORD 1, 30, 165, 197, 26, 228, 208, 215, 4
+
+
+
+
+    msgPAK BYTE "Enter Currency of selected Country: ",0
+    country1 DWORD ?
+    msgOther BYTE "Enter Second Country num from above List: ",0
+    country2 DWORD ?
+    indexs DWORD ?
+
+    ConvertedValue BYTE "ConvertedValue = ",0
+
+    c1 BYTE "Enter Currency In PKR",0
+    c2 BYTE "Enter Currency In INR",0
+    c3 BYTE "Enter Currency In USD",0
+    c4 BYTE "Enter Currency In EURO",0
+    c5 BYTE "Enter Currency In JAPAN",0
+    c6 BYTE "Enter Currency In Australian",0
+    c7 BYTE "Enter Currency In Canadian",0
+    c8 BYTE "Enter Currency In SWITZERLAND",0
+    c9 BYTE "Enter Currency In SOUTHAFRICA",0
+    c10 BYTE "Enter Currency In Bangladesh",0
+
+    InvalidMsgPrompt BYTE "Invalid Choice.. Exit!",0
+                    
+.code
+main PROC
+    jmp print_welcomeMsg
+
+print_welcomeMsg:
+    call clrscr
+    mov edx,OFFSET ms
+    call writeString
+    call crlf
+    mov edx,OFFSET msg1
+    call writeString
+    call crlf
+    mov edx,OFFSET msg3
+    call writeString
+    call crlf
+
+    mov edx,OFFSET msg
+    call writeString
+    call readInt
+    mov choice,eax
+
+    cmp choice,0
+    je exit_program
+    cmp choice,1
+    je countries
+    jg print_InvalidMsg
+
+countries:
+    call clrscr
+    mov edx,OFFSET countries_Display
+    call writeString
+    call crlf
+    mov edx,OFFSET msgPrompt
+    call writeString 
+    call readInt
+    mov select_Country,eax
+    cmp select_Country,17
+    je print_welcomeMsg
+    cmp select_Country,1
+    je pkrTo_other
+    cmp select_Country,2
+    je INRTo_other
+    cmp select_Country,3
+    je USDTo_other
+    cmp select_Country,4
+    je EUROTo_other
+    cmp select_Country,5
+    je JPYTo_other
+    cmp select_Country,6
+    je AUDTo_other
+    cmp select_Country,7
+    je CADTo_other
+    cmp select_Country,8
+    je CHFTo_other
+    cmp select_Country,9
+    je ZARTo_other
+    cmp select_Country,10
+    je BDTTo_other
+    jg print_InvalidMsg
+    
+
+    
+print_InvalidMsg:
+    mov edx,OFFSET InvalidMsgPrompt
+    call writeString
+    jmp exit_program
+
+pkrTo_other:
+    call clrscr
+    mov edx,OFFSET c1
+    call writeString
+    call crlf
+    mov eax,0
+    mov edx, OFFSET msgPAK
+    call writeString
+    call readInt
+    mov country1, eax
+    call crlf
+    mov edx, OFFSET pkrToCountries
+    call writeString
+    call crlf
+    mov edx, OFFSET msgOther
+    call writeString
+    call readInt
+    mov country2, eax
+    
+    ; Calculate index
+    mov eax, 4
+    mul country2
+    mov indexs, eax
+    sub eax,4
+
+    ; Retrieve exchange rate
+    mov eax, PKRexchangeRates[eax]; eax contains the exchange rate
+    
+    ; Multiply exchange rate by country1 value
+    imul eax, country1
+    
+    ; Display result
+    mov edx,OFFSET ConvertedValue
+    call writeString
+    call writeInt
+    jmp exit_program
+
+
+INRTo_other:
+    call clrscr
+    mov edx,OFFSET c2
+    call writeString
+    call crlf
+    mov eax,0
+    mov edx, OFFSET msgPAK
+    call writeString
+    call readInt
+    mov country1, eax
+    call crlf
+    mov edx, OFFSET pkrToCountries
+    call writeString
+    call crlf
+    mov edx, OFFSET msgOther
+    call writeString
+    call readInt
+    mov country2, eax
+    
+    ; Calculate index
+    mov eax, 4
+    mul country2
+    mov indexs, eax
+    sub eax,4
+
+    ; Retrieve exchange rate
+    mov eax, PKRexchangeRates[eax]; eax contains the exchange rate
+    
+    ; Multiply exchange rate by country1 value
+    imul eax, country1
+    
+    ; Display result
+    mov edx,OFFSET ConvertedValue
+    call writeString
+    call writeInt
+    jmp exit_program
+
+USDTo_other:
+    call clrscr
+    mov edx,OFFSET c3
+    call writeString
+    call crlf
+    mov eax,0
+    mov edx, OFFSET msgPAK
+    call writeString
+    call readInt
+    mov country1, eax
+    call crlf
+    mov edx, OFFSET pkrToCountries
+    call writeString
+    call crlf
+    mov edx, OFFSET msgOther
+    call writeString
+    call readInt
+    mov country2, eax
+    
+    ; Calculate index
+    mov eax, 4
+    mul country2
+    mov indexs, eax
+    sub eax,4
+
+    ; Retrieve exchange rate
+    mov eax, PKRexchangeRates[eax]; eax contains the exchange rate
+    
+    ; Multiply exchange rate by country1 value
+    imul eax, country1
+    
+    ; Display result
+    mov edx,OFFSET ConvertedValue
+    call writeString
+    call writeInt
+    jmp exit_program
+
+EuroTo_other:
+    call clrscr
+    mov edx,OFFSET c4
+    call writeString
+    call crlf
+    mov eax,0
+    mov edx, OFFSET msgPAK
+    call writeString
+    call readInt
+    mov country1, eax
+    call crlf
+    mov edx, OFFSET pkrToCountries
+    call writeString
+    call crlf
+    mov edx, OFFSET msgOther
+    call writeString
+    call readInt
+    mov country2, eax
+    
+    ; Calculate index
+    mov eax, 4
+    mul country2
+    mov indexs, eax
+    sub eax,4
+
+    ; Retrieve exchange rate
+    mov eax, PKRexchangeRates[eax]; eax contains the exchange rate
+    
+    ; Multiply exchange rate by country1 value
+    imul eax, country1
+    
+    ; Display result
+    mov edx,OFFSET ConvertedValue
+    call writeString
+    call writeInt
+    jmp exit_program
+
+JPYTo_other:
+    call clrscr
+    mov edx,OFFSET c5
+    call writeString
+    call crlf
+    mov eax,0
+    mov edx, OFFSET msgPAK
+    call writeString
+    call readInt
+    mov country1, eax
+    call crlf
+    mov edx, OFFSET pkrToCountries
+    call writeString
+    call crlf
+    mov edx, OFFSET msgOther
+    call writeString
+    call readInt
+    mov country2, eax
+    
+    ; Calculate index
+    mov eax, 4
+    mul country2
+    mov indexs, eax
+    sub eax,4
+
+    ; Retrieve exchange rate
+    mov eax, PKRexchangeRates[eax]; eax contains the exchange rate
+    
+    ; Multiply exchange rate by country1 value
+    imul eax, country1
+    
+    ; Display result
+    mov edx,OFFSET ConvertedValue
+    call writeString
+    call writeInt
+    jmp exit_program
+
+
+AUDTo_other:
+    call clrscr
+    mov edx,OFFSET c6
+    call writeString
+    call crlf
+    mov eax,0
+    mov edx, OFFSET msgPAK
+    call writeString
+    call readInt
+    mov country1, eax
+    call crlf
+    mov edx, OFFSET pkrToCountries
+    call writeString
+    call crlf
+    mov edx, OFFSET msgOther
+    call writeString
+    call readInt
+    mov country2, eax
+    
+    ; Calculate index
+    mov eax, 4
+    mul country2
+    mov indexs, eax
+    sub eax,4
+
+    ; Retrieve exchange rate
+    mov eax, PKRexchangeRates[eax]; eax contains the exchange rate
+    
+    ; Multiply exchange rate by country1 value
+    imul eax, country1
+    
+    ; Display result
+    mov edx,OFFSET ConvertedValue
+    call writeString
+    call writeInt
+    jmp exit_program
+
+
+CADTo_other:
+    call clrscr
+    mov edx,OFFSET c7
+    call writeString
+    call crlf
+    mov eax,0
+    mov edx, OFFSET msgPAK
+    call writeString
+    call readInt
+    mov country1, eax
+    call crlf
+    mov edx, OFFSET pkrToCountries
+    call writeString
+    call crlf
+    mov edx, OFFSET msgOther
+    call writeString
+    call readInt
+    mov country2, eax
+    
+    ; Calculate index
+    mov eax, 4
+    mul country2
+    mov indexs, eax
+    sub eax,4
+
+    ; Retrieve exchange rate
+    mov eax, PKRexchangeRates[eax]; eax contains the exchange rate
+    
+    ; Multiply exchange rate by country1 value
+    imul eax, country1
+    
+    ; Display result
+    mov edx,OFFSET ConvertedValue
+    call writeString
+    call writeInt
+    jmp exit_program
+
+
+CHFTo_other:
+    call clrscr
+    mov edx,OFFSET c8
+    call writeString
+    call crlf
+    mov eax,0
+    mov edx, OFFSET msgPAK
+    call writeString
+    call readInt
+    mov country1, eax
+    call crlf
+    mov edx, OFFSET pkrToCountries
+    call writeString
+    call crlf
+    mov edx, OFFSET msgOther
+    call writeString
+    call readInt
+    mov country2, eax
+    
+    ; Calculate index
+    mov eax, 4
+    mul country2
+    mov indexs, eax
+    sub eax,4
+
+    ; Retrieve exchange rate
+    mov eax, PKRexchangeRates[eax]; eax contains the exchange rate
+    
+    ; Multiply exchange rate by country1 value
+    imul eax, country1
+    
+    ; Display result
+    mov edx,OFFSET ConvertedValue
+    call writeString
+    call writeInt
+    jmp exit_program
+
+
+ZARTo_other:
+    call clrscr
+    mov edx,OFFSET c9
+    call writeString
+    call crlf
+    mov eax,0
+    mov edx, OFFSET msgPAK
+    call writeString
+    call readInt
+    mov country1, eax
+    call crlf
+    mov edx, OFFSET pkrToCountries
+    call writeString
+    call crlf
+    mov edx, OFFSET msgOther
+    call writeString
+    call readInt
+    mov country2, eax
+    
+    ; Calculate index
+    mov eax, 4
+    mul country2
+    mov indexs, eax
+    sub eax,4
+
+    ; Retrieve exchange rate
+    mov eax, PKRexchangeRates[eax]; eax contains the exchange rate
+    
+    ; Multiply exchange rate by country1 value
+    imul eax, country1
+    
+    ; Display result
+    mov edx,OFFSET ConvertedValue
+    call writeString
+    call writeInt
+    jmp exit_program
+
+
+BDTTo_other:
+    call clrscr
+    mov edx,OFFSET c10
+    call writeString
+    call crlf
+    mov eax,0
+    mov edx, OFFSET msgPAK
+    call writeString
+    call readInt
+    mov country1, eax
+    call crlf
+    mov edx, OFFSET pkrToCountries
+    call writeString
+    call crlf
+    mov edx, OFFSET msgOther
+    call writeString
+    call readInt
+    mov country2, eax
+    
+    ; Calculate index
+    mov eax, 4
+    mul country2
+    mov indexs, eax
+    sub eax,4
+
+    ; Retrieve exchange rate
+    mov eax, PKRexchangeRates[eax]; eax contains the exchange rate
+    
+    ; Multiply exchange rate by country1 value
+    imul eax, country1
+    
+    ; Display result
+    mov edx,OFFSET ConvertedValue
+    call writeString
+    call writeInt
+    jmp exit_program
+
+
+    
+
+exit_program:
+    exit
+main ENDP
+END main
